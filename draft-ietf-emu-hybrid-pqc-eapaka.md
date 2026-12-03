@@ -3,7 +3,7 @@ title: "Enhancing Security in EAP-AKA' with Hybrid Post-Quantum Cryptography"
 abbrev: "PQC Hybrid in EAP-AKA prime"
 category: std
 
-docname: draft-ietf-emu-hybrid-pqc-eapaka-02
+docname: draft-ietf-emu-hybrid-pqc-eapaka-03
 submissiontype: IETF
 number:
 date:
