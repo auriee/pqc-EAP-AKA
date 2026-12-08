@@ -121,7 +121,7 @@ AKA'-Identity messages are not protected by AT_MAC. If AT_FRAGMENT is used in an
 
 # Capability Negotiation {#negotiation}
 
-AT_PUB_HYBRID and AT_FRAGMENT use a 2-octet Length field. Implementations that do not support this document parse a 1-octet Length field, as specified in {{RFC4187}}, and reject a message containing these attributes, even though their Type values are in the skippable range.
+AT_PUB_HYBRID and AT_FRAGMENT use a 2-octet Length field. Implementations that do not support this document parse a 1-octet Length field, as specified in {{RFC4187}}, and reject a message containing these attributes.
 
 When the server offers ECDHE, these attributes are sent only after the peer has selected a hybrid KEM, using the AT_KDF_FS change procedure in Section 6.2 of {{RFC9678}}:
 
@@ -135,7 +135,7 @@ When the server offers ECDHE, these attributes are sent only after the peer has 
 
 A server that does not offer ECDHE lists its preferred hybrid KEM value first in AT_KDF_FS and includes AT_PUB_HYBRID, using AT_FRAGMENT if needed, in the first EAP-Request/AKA'-Challenge, as specified in {{RFC9678}}. Legacy and {{RFC9678}}-only peers cannot parse AT_PUB_HYBRID and fail authentication with such a server.
 
-Either side MAY require a hybrid KEM by local policy. A server that requires a hybrid KEM and finds that the peer did not select one MUST behave as if authentication failed. A peer that requires a hybrid KEM and finds no hybrid KEM value in AT_KDF_FS MUST behave as if AUTN were incorrect. This follows Section 6.5.4 of {{RFC9678}}.
+Either side MAY require a hybrid KEM by local policy. A server that requires a hybrid KEM and finds that the peer did not select one MUST behave as if authentication failed. A peer that requires a hybrid KEM and does not receive AT_PUB_HYBRID MUST behave as if AUTN were incorrect (Section 6.5.4 of {{RFC9678}}).
 
 # Protocol Construction
 
@@ -270,7 +270,7 @@ The peer and the server derive the keys as follows:
    EMSK      = MK_HYBRID[768..1279]
 ~~~
 
-Length(X) is the length of X in octets, encoded as a 2-octet unsigned integer in network byte order. The label "EAP-AKA' FS Hybrid" separates MK_HYBRID from MK_ECDHE (Section 6.3 of {{RFC9678}}).
+Identity is as defined in Section 3.3 of {{RFC9048}}. Length(X) is the length of X in octets, encoded as a 2-octet unsigned integer in network byte order. The label "EAP-AKA' FS Hybrid" separates MK_HYBRID from MK_ECDHE (Section 6.3 of {{RFC9678}}).
 
 For each authentication exchange, the server MUST generate a new hybrid KEM key pair. Key pairs MUST NOT be reused across authentication exchanges.
 
@@ -298,7 +298,7 @@ Reserved: 1 octet. MUST be set to 0 on transmission and ignored on receipt.
 
 Length: 2 octets. The length of the attribute in multiples of 4 octets, including the Type, Reserved, Length, and Value fields and any padding. This differs from {{RFC4187}}, where the Length field is 1 octet, because hybrid KEM encapsulation keys and ciphertexts exceed the 1020-octet maximum of a 1-octet Length field.
 
-Value: In the EAP-Request, the hybrid KEM encapsulation key pkR. In the EAP-Response, the hybrid KEM ciphertext enc. Both are output by the hybrid KEM as defined in Section 4 of {{I-D.ietf-hpke-pq}} and are opaque to EAP-AKA'. The sender pads the Value field with zero octets to a multiple of 4 octets. The receiver removes the padding using the fixed encapsulation key or ciphertext length of the selected hybrid KEM.
+Value: In the EAP-Request, the hybrid KEM encapsulation key pkR. In the EAP-Response, the hybrid KEM ciphertext enc. Both are output by the hybrid KEM as defined in Section 4 of {{I-D.ietf-hpke-pq}} and are opaque to EAP-AKA'. The sender pads the Value field with zero octets to a multiple of 4 octets. The receiver removes the padding using the fixed encapsulation key or ciphertext length of the selected hybrid KEM. The receiver MUST abort the authentication exchange if the Value, excluding padding, does not match that length.
 
 # Security Considerations
 
@@ -314,7 +314,7 @@ AT_MAC protects the AT_KDF_FS offer and the peer's selection, because the final 
 
 ## Attribute Type
 
-IANA is requested to assign one new value in the "Attribute Types (Skippable Attributes 128-255)" registry under the "EAP-AKA and EAP-SIM Parameters" group:
+IANA is requested to assign one new value in the "Attribute Types (Non-Skippable Attributes 0-127)" registry under the "EAP-AKA and EAP-SIM Parameters" group:
 
 ~~~
    +=======+===============+=========================+
