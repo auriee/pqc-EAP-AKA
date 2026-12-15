@@ -135,7 +135,13 @@ When the server offers ECDHE, these attributes are sent only after the peer has 
 
 A server that does not offer ECDHE lists its preferred hybrid KEM value first in AT_KDF_FS and includes AT_PUB_HYBRID, using AT_FRAGMENT if needed, in the first EAP-Request/AKA'-Challenge, as specified in {{RFC9678}}. Legacy and {{RFC9678}}-only peers cannot parse AT_PUB_HYBRID and fail authentication with such a server.
 
-Either side MAY require a hybrid KEM by local policy. A server that requires a hybrid KEM and finds that the peer did not select one MUST behave as if authentication failed. A peer that requires a hybrid KEM and does not receive AT_PUB_HYBRID MUST behave as if AUTN were incorrect (Section 6.5.4 of {{RFC9678}}).
+Either side MAY require a hybrid KEM by local policy. A server that requires a hybrid KEM and finds that the peer did not select one MUST behave as if authentication failed.
+
+A peer that requires a hybrid KEM MUST behave as if AUTN were incorrect (Section 6.5.4 of {{RFC9678}}) in either of these cases:
+
+* AT_KDF_FS contains no hybrid KEM value.
+
+* An EAP-Request/AKA'-Challenge lists a hybrid KEM value first in AT_KDF_FS but does not include AT_PUB_HYBRID.
 
 # Protocol Construction
 
